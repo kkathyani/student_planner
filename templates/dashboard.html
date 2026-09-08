@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>Student Planner Dashboard</title>
+
+  <!-- CSS -->
+
+  <link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}"
+  >
+
+  <!-- FullCalendar -->
+<div id="editModal" class="modal">
+
+  <div class="modal-content">
+
+    <h2>✏ Edit Subject</h2>
+
+    <input
+      type="hidden"
+      id="editIndex"
+    >
+
+    <label>Subject Name</label>
+
+    <input
+      type="text"
+      id="editSubject"
+    >
+
+    <label>Exam Date</label>
+
+    <input
+      type="date"
+      id="editDeadline"
+    >
+
+    <label>Marks</label>
+
+    <input
+      type="number"
+      id="editMarks"
+    >
+
+    <button
+      onclick="saveEditedSubject()"
+    >
+      Save Changes
+    </button>
+    <button
+  class="delete-btn"
+  onclick="deleteSubject()"
+>
+  🗑 Delete Subject
+</button>
+
+    <button
+      onclick="closeEditModal()"
+    >
+      Cancel
+    </button>
+
+
+  </div>
+
+</div>
+  <link
+    href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css"
+    rel="stylesheet"
+      <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+  <div class="container">
+
+    <!-- TOP BAR -->
+
+    <div class="top-bar">
+
+      <div>
+
+        <h1>
+          📚 Student Study Planner
+        </h1>
+
+        <h2 class="welcome-text">
+          Welcome {{ username }}
+        </h2>
+        <button onclick="toggleDarkMode()">
+  🌙 Dark Mode
+</button>
+
+      </div>
+
+      <a href="/logout">
+
+        <button class="logout-btn">
+          Logout
+        </button>
+
+      </a>
+
+    </div>
+
+    <!-- STREAK -->
+
+    <div class="streak-box">
+
+      <h2 id="streakDisplay">
+        🔥 Study Streak: 0 Days
+      </h2>
+
+    </div>
+    <div class="notification-box">
+
+  <button onclick="enableNotifications()">
+
+    🔔 Enable Notifications
+
+  </button>
+
+</div>
+<div class="reminder-box">
+
+  <h3>
+    🔔 Reminder Preference
+  </h3>
+
+  <select
+  id="reminderTime"
+  onchange="saveReminderPreference()"
+>
+
+  <option value="morning">
+    🌅 Morning
+  </option>
+
+  <option value="evening">
+    🌙 Evening
+  </option>
+
+</select>
+
+  
+
+</div>
+    <!-- INPUT SECTION -->
+
+    <div class="input-section">
+
+      <input
+        type="text"
+        id="subject"
+        placeholder="Enter Subject"
+      >
+
+      <input
+        type="date"
+        id="deadline"
+      >
+
+      <input
+        type="number"
+        id="marks"
+        placeholder="Marks (Optional)"
+      >
+
+      <button onclick="addSubject()">
+        Add Subject
+      </button>
+
+      <button onclick="generatePlan()">
+        Generate Plan
+      </button>
+
+    </div>
+   
+
+    <!-- SUBJECT TABLE -->
+
+    <div class="table-container">
+
+      <table>
+
+        <thead>
+
+          <tr>
+
+            <th>Subject</th>
+
+            <th>Exam Date</th>
+
+            <th>Marks</th>
+
+            <th>Progress</th>
+
+            <th>Topics</th>
+            <th>Actions</th>
+
+          </tr>
+
+        </thead>
+
+        <tbody id="subjectTable"></tbody>
+
+      </table>
+
+    </div>
+<!-- ANALYTICS -->
+
+<div class="analytics-section">
+
+  <div class="analytics-card">
+
+    <h3>Total Subjects</h3>
+
+    <p id="totalSubjects">0</p>
+
+  </div>
+
+  <div class="analytics-card">
+
+    <h3>Completed Topics</h3>
+
+    <p id="completedTopics">0</p>
+
+  </div>
+
+  <div class="analytics-card">
+
+    <h3>Overall Progress</h3>
+
+    <p id="overallProgress">0%</p>
+
+  </div>
+
+</div>
+
+<!-- CHARTS -->
+
+<div class="charts-container">
+
+  <canvas id="progressChart"></canvas>
+
+</div>
+    <!-- CALENDAR -->
+
+    <div id="calendar"></div>
+
+  </div>
+
+  <!-- FullCalendar -->
+
+<script>
+
+const currentUser = "{{ username}}";
+const savedSubjects = {{ subjects|tojson|safe }};
+const savedPlans={{plans|tojson|safe}};
+const remainderTime = {{ reminder_time|tojson|safe }};
+const missedTasks ={{ missed_tasks|tojson|safe }};
+</script>
+
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+  <!-- JS -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <title>Signup</title>
+
+  <link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}"
+  >
+
+</head>
+
+<body class="auth-page">
+
+  <div class="auth-box">
+
+    <h1>Signup</h1>
+
+    <form method="POST">
+
+      <input
+        type="text"
+        name="username"
+        placeholder="Username"
+        required
+      >
+
+      <input
+        type="password"
+        name="password"
+        placeholder="Password"
+        required
+      >
+      <input
+  type="text"
+  name="security_answer"
+  placeholder="What is your favorite color?"
+  required
+>
+
+      <button type="submit">
+        Signup
+      </button>
+
+    </form>
+
+    <p>
+      Already have an account?
+    </p>
+
+    <a href="/login">
+
+      <button>
+        Login
+      </button>
+
+    </a>
+
+  </div>
+
+</body>
+</html>
