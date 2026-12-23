@@ -679,288 +679,205 @@ function updateStreak() {
 // DARK MODE
 // =========================
 
-function generatePlan() {
-  
+
+async function generatePlan() {
+
   console.log("Before Plan", subjects);
+
   calendar.removeAllEvents();
-  // Clear old events
 
-  
   let today = new Date();
+  today.setHours(0, 0, 0, 0);
 
-  subjects.forEach(item => {
+  let saveRequests = [];
 
-    let deadline =
-      item.deadline
-      ? new Date(item.deadline)
-      : new Date();
+  for (const item of subjects) {
 
-    let marks =
-(
-  item.marks === "" ||
-  item.marks === "-" ||
-  item.marks == null
-)
-? 50
-: Number(item.marks);
+    let deadline = item.deadline
+      ? new Date(item.deadline + "T00:00:00")
+      : new Date(today);
+
+    let marks = (
+      item.marks === "" ||
+      item.marks === "-" ||
+      item.marks == null
+    )
+      ? 50
+      : Number(item.marks);
+
     let daysLeft = Math.ceil(
+      (deadline - today) / (1000 * 60 * 60 * 24)
+    );
 
-  (deadline - today)
+    let priority = "Low";
 
-  / (1000 * 60 * 60 * 24)
-
-);
-
-let priority = "Low";
-
-/* HIGH PRIORITY */
-
-if (
-
-  daysLeft <= 5 ||
-
-  marks < 40
-
-) {
-
-  priority = "High";
-
-}
-
-/* MEDIUM PRIORITY */
-
-else if (
-
-  daysLeft <= 10 ||
-
-  marks < 70
-
-) {
-
-  priority = "Medium";
-
-}
-console.log(
-  item.subject,
-  daysLeft,
-  marks,
-  priority
-);
-let todayStr =
-
-new Date()
-.toISOString()
-.split("T")[0];
-
-let alertKey =
-
-currentUser +
-"_weak_" +
-item.subject;
-
-if (
-
-priority === "High"
-
-&&
-
-Notification.permission === "granted"
-
-&&
-
-localStorage.getItem(alertKey)
-!== todayStr
-
-) {
-
-  new Notification(
-
-    "⚠ Weak Subject Alert",
-
-    {
-
-      body:
-
-      `${item.subject} needs extra focus`
-
+    if (daysLeft <= 5 || marks < 40) {
+      priority = "High";
+    }
+    else if (daysLeft <= 10 || marks < 70) {
+      priority = "Medium";
     }
 
-  );
+    // Weak subject notification
 
-  localStorage.setItem(
-    alertKey,
-    todayStr
-  );
+    let todayStr = today.toISOString().split("T")[0];
 
-}
-    let currentDate =
-      new Date(today);
+    let alertKey = currentUser + "_weak_" + item.subject;
+
+    if (
+      priority === "High" &&
+      Notification.permission === "granted" &&
+      localStorage.getItem(alertKey) !== todayStr
+    ) {
+
+      new Notification("⚠ Weak Subject Alert", {
+        body: `${item.subject} needs extra focus`
+      });
+
+      localStorage.setItem(alertKey, todayStr);
+    }
+
+    let currentDate = new Date(today);
 
     let topics = [
-
       "Topic 1",
-
       "Topic 2",
-
       "Revision"
-
     ];
 
     let topicIndex = 0;
 
     while (currentDate <= deadline) {
 
-      let dateStr =
+      let dateStr = currentDate.toISOString().split("T")[0];
 
-        currentDate
-        .toISOString()
-        .split("T")[0];
-
-      let day =
-
-        currentDate
-        .toLocaleDateString(
-
-          "en-US",
-
-          {
-            weekday: "long"
-          }
-        );
+      let day = currentDate.toLocaleDateString(
+        "en-US",
+        { weekday: "long" }
+      );
 
       // Skip Sundays
 
       if (day === "Sunday") {
 
-        currentDate.setDate(
-          currentDate.getDate() + 1
-        );
-
+        currentDate.setDate(currentDate.getDate() + 1);
         continue;
+
       }
 
-      // Study hours logic
+      // Study hours
 
       let hours = 0;
 
-      let holiday =
-
-        holidays.find(
-          h => h.date === dateStr
-        );
+      let holiday = holidays.find(
+        h => h.date === dateStr
+      );
 
       if (holiday) {
-
-  hours = 1;
-
-}
-
-else if (day === "Saturday") {
-
-  hours = 1.5;
-
-}
-
-else {
-
-  if (priority === "High") {
-
-    hours = 4;
-
-  }
-
-  else if (
-
-    priority === "Medium"
-
-  ) {
-
-    hours = 2;
-
-  }
-
-  else {
-
-    hours = 1;
-
-  }
-
-}
+        hours = 1;
+      }
+      else if (day === "Saturday") {
+        hours = 1.5;
+      }
+      else if (priority === "High") {
+        hours = 4;
+      }
+      else if (priority === "Medium") {
+        hours = 2;
+      }
+      else {
+        hours = 1;
+      }
 
       // Topic rotation
 
-      let topic =
-
-        topics[
-          topicIndex %
-          topics.length
-        ];
+      let topic = topics[
+        topicIndex % topics.length
+      ];
 
       topicIndex++;
 
-      // Add calendar event
+      // Add event to calendar
 
       calendar.addEvent({
 
-        title:
+        title: `${item.subject} | ${priority} | ${topic} | ${hours} hrs`,
 
-`${item.subject}
- | ${priority}
- | ${topic}
- | ${hours} hrs`,
         start: dateStr,
 
         allDay: true
 
       });
-      
-      fetch("/save_plan", {
 
-  method: "POST",
+      // Save plan to database
 
-  headers: {
-    "Content-Type":
-    "application/json"
-  },
+      saveRequests.push(
 
- body: JSON.stringify({
+        fetch("/save_plan", {
 
-  subject: item.subject,
+          method: "POST",
 
-  topic: topic,
+          headers: {
+            "Content-Type": "application/json"
+          },
 
-  priority: priority,
+          body: JSON.stringify({
 
-  study_date: dateStr,
+            subject: item.subject,
+            topic: topic,
+            priority: priority,
+            study_date: dateStr,
+            hours: hours,
+            completed: 0
 
-  hours: hours,
-  completed: 0
+          })
 
-})
+        }).then(async response => {
 
-});
+          let result = await response.json();
+
+          if (!response.ok) {
+            throw new Error(result.message || "Failed to save study plan");
+          }
+
+          return result;
+
+        })
+
+      );
 
       currentDate.setDate(
         currentDate.getDate() + 1
       );
+
     }
 
-  });
-  console.log("After Plan", subjects);
+  }
 
-  alert(
-    "✅ Study Plan Generated Successfully"
-  );
+  try {
+
+    // Wait until ALL plans are saved
+
+    await Promise.all(saveRequests);
+
+    alert("✅ Study Plan Generated and Saved Successfully!");
+
+    console.log("Study plan saved successfully");
+
+  }
+
+  catch(error) {
+
+    console.error("Study plan saving error:", error);
+
+    alert(
+      "❌ Some study plans could not be saved. Please try again."
+    );
+
+  }
 
 }
 
-function toggleDarkMode() {
-
-  document.body.classList.toggle(
-    "dark-mode"
-  );
-
-}
 // =========================
 // ENABLE NOTIFICATIONS
 // =========================
